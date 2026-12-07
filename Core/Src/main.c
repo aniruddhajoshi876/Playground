@@ -18,23 +18,11 @@
 /* USER CODE END Header */
 /* Includes ------------------------------------------------------------------*/
 #include "main.h"
-#include "dma.h"
-#include "tim.h"
-#include "usart.h"
 #include "gpio.h"
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
-#include "BoardManagerWrapper.h"
-#include <stdio.h>
-#include <string.h>
-#include <math.h>
-#include "ring_buffer.h"
-#include "FreeRTOS.h"
-#include "task.h"
-#include "queue.h"
-#include "semphr.h"
-#include "trcRecorder.h"
+
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -55,19 +43,6 @@
 /* Private variables ---------------------------------------------------------*/
 
 /* USER CODE BEGIN PV */
-  extern ring_buffer rb;
-  extern uint8_t buf[200];
-
-  /* Exercise 3: watch these in the debugger */
-  static TaskHandle_t exSleeper;
-  static TaskHandle_t exSpinner;
-  static volatile uint32_t exSleeperRuns;    /* times the sleeper got to run its loop */
-  static volatile uint32_t exSleeperTick;    /* tick count the last time it ran */
-  static volatile uint32_t exSpinnerLoops;   /* spinner busy-loop counter */
-
-  /* Exercise 3 user events (Tracealyzer channel "ex3") */
-  static TraceStringHandle_t exChannel;
-  static TraceStringHandle_t exFmtHandles, exFmtRun;
 
 /* USER CODE END PV */
 
@@ -79,47 +54,6 @@ void SystemClock_Config(void);
 
 /* Private user code ---------------------------------------------------------*/
 /* USER CODE BEGIN 0 */
-
-/*
- * Exercise 3: two tasks at the same priority, with preemption on and time
- * slicing off (configUSE_TIME_SLICING 0 in FreeRTOSConfig.h).
- *
- * The sleeper creates the spinner, then loops on vTaskDelay(). The spinner
- * never blocks.
- *
- * Expected: with time slicing off, an equal-priority task never takes the CPU
- * away from the running one, so once the spinner is running the sleeper
- * should never run again. exSleeperRuns should stay at 1.
- * Compare that with what you observe.
- */
-static void exSpinnerTask(void *arg)
-{
-  (void)arg;
-  for (;;)
-  {
-    exSpinnerLoops++;
-  }
-}
-
-static void exSleeperTask(void *arg)
-{
-  (void)arg;
-
-  xTaskCreate(exSpinnerTask, "exSpin", 256, NULL, 2, &exSpinner);
-  xTracePrintF2(exChannel, exFmtHandles,
-                (TraceUnsignedBaseType_t)exSleeper, (TraceUnsignedBaseType_t)exSpinner);
-
-  for (;;)
-  {
-    exSleeperRuns++;
-    exSleeperTick = xTaskGetTickCount();
-    xTracePrintF2(exChannel, exFmtRun, exSleeperRuns, exSleeperTick);
-    printf("sleeper: run #%lu at tick %lu\r\n",
-           (unsigned long)exSleeperRuns, (unsigned long)exSleeperTick);
-    vTaskDelay(pdMS_TO_TICKS(500));
-  }
-}
-
 
 /* USER CODE END 0 */
 
@@ -152,26 +86,7 @@ int main(void)
 
   /* Initialize all configured peripherals */
   MX_GPIO_Init();
-  MX_DMA_Init();
-  MX_TIM2_Init();
-  MX_USART1_UART_Init();
-  MX_TIM1_Init();
   /* USER CODE BEGIN 2 */
-  xTraceEnable(TRC_START);
-
-  rb_create(&rb, buf, 200);
-
-  /* enable the DWT cycle counter (16 cyc = 1 us at 16 MHz) */
-  CoreDebug->DEMCR |= CoreDebug_DEMCR_TRCENA_Msk;
-  DWT->CTRL        |= DWT_CTRL_CYCCNTENA_Msk;
-
-  xTraceStringRegister("ex3", &exChannel);
-  xTraceStringRegister("sleeper handle=0x%X spinner handle=0x%X", &exFmtHandles);
-  xTraceStringRegister("sleeper run #%u at tick %u", &exFmtRun);
-
-  /* only the sleeper is created here; it creates the spinner itself */
-  xTaskCreate(exSleeperTask, "exSleep", 256, NULL, 2, &exSleeper);
-  vTaskStartScheduler();
 
   /* USER CODE END 2 */
 
@@ -179,16 +94,12 @@ int main(void)
   /* USER CODE BEGIN WHILE */
   while (1)
   {
-
-  }
-
-
-
-
+    HAL_GPIO_TogglePin(GPIOA, GPIO_PIN_5);
+    HAL_Delay(1000);
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
-
+  }
   /* USER CODE END 3 */
 }
 
@@ -234,32 +145,7 @@ void SystemClock_Config(void)
 
 /* USER CODE BEGIN 4 */
 
-
-
-
 /* USER CODE END 4 */
-
-/**
-  * @brief  Period elapsed callback in non blocking mode
-  * @note   This function is called  when TIM6 interrupt took place, inside
-  * HAL_TIM_IRQHandler(). It makes a direct call to HAL_IncTick() to increment
-  * a global variable "uwTick" used as application time base.
-  * @param  htim : TIM handle
-  * @retval None
-  */
-void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim)
-{
-  /* USER CODE BEGIN Callback 0 */
-
-  /* USER CODE END Callback 0 */
-  if (htim->Instance == TIM6)
-  {
-    HAL_IncTick();
-  }
-  /* USER CODE BEGIN Callback 1 */
-
-  /* USER CODE END Callback 1 */
-}
 
 /**
   * @brief  This function is executed in case of error occurrence.
