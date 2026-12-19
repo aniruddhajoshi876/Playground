@@ -58,6 +58,36 @@ void SystemClock_Config(void);
 /* Private user code ---------------------------------------------------------*/
 /* USER CODE BEGIN 0 */
 
+void ToggleBank()
+{
+	__HAL_RCC_PWR_CLK_ENABLE();
+	__HAL_RCC_RTCAPB_CLK_ENABLE();
+
+	HAL_PWR_EnableBkUpAccess();
+
+	if (SCB->VTOR < 0x08040000)
+	{
+		while (TAMP->BKP0R != 1U)
+		{
+			TAMP->BKP0R=1U;
+		}
+
+		return;
+	}
+
+	else
+	{
+		while (TAMP->BKP0R != 2U)
+		{
+			TAMP->BKP0R=2U;
+		}
+
+		return;
+	}
+
+	return;
+}
+
 /* USER CODE END 0 */
 
 /**
@@ -91,7 +121,8 @@ int main(void)
   MX_GPIO_Init();
   MX_USART1_UART_Init();
   /* USER CODE BEGIN 2 */
-  SEGGER_RTT_WriteString(0, "Led started\r\n");
+  SEGGER_RTT_WriteString(0, "Led started, Bank A\r\n");
+  ToggleBank();
 
   extern uint8_t EnterBoot;
   HAL_UART_Receive_IT(&huart1, &EnterBoot, sizeof(EnterBoot));
