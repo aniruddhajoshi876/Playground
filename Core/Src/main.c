@@ -67,19 +67,18 @@ void ToggleBank()
 
 	if (SCB->VTOR < 0x08040000)
 	{
-		while (TAMP->BKP0R != 1U)
+		while (TAMP->BKP0R != 2U)
 		{
-			TAMP->BKP0R=1U;
+			TAMP->BKP0R=2U;
 		}
-
 		return;
 	}
 
 	else
 	{
-		while (TAMP->BKP0R != 2U)
+		while (TAMP->BKP0R != 1U)
 		{
-			TAMP->BKP0R=2U;
+			TAMP->BKP0R=1U;
 		}
 
 		return;
