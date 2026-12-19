@@ -18,10 +18,13 @@
 /* USER CODE END Header */
 /* Includes ------------------------------------------------------------------*/
 #include "main.h"
+#include "usart.h"
 #include "gpio.h"
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
+#include "SEGGER_RTT.h"
+#include <stdbool.h>
 
 /* USER CODE END Includes */
 
@@ -74,7 +77,7 @@ int main(void)
   HAL_Init();
 
   /* USER CODE BEGIN Init */
-
+  __enable_irq();
   /* USER CODE END Init */
 
   /* Configure the system clock */
@@ -86,7 +89,12 @@ int main(void)
 
   /* Initialize all configured peripherals */
   MX_GPIO_Init();
+  MX_USART1_UART_Init();
   /* USER CODE BEGIN 2 */
+  SEGGER_RTT_WriteString(0, "Led started\r\n");
+
+  extern uint8_t EnterBoot;
+  HAL_UART_Receive_IT(&huart1, &EnterBoot, sizeof(EnterBoot));
 
   /* USER CODE END 2 */
 

@@ -44,8 +44,9 @@ _Min_Stack_Size = 0x400; /* required amount of stack */
 /* Memories definition */
 MEMORY
 {
-  RAM    (xrw)    : ORIGIN = 0x20000000,   LENGTH = 112k
-  FLASH (rx) : ORIGIN = 0x08000000, LENGTH = 512K
+  RTT (rw)  : ORIGIN = 0x20000000, LENGTH = 2K
+  RAM (xrw) : ORIGIN = 0x20000800, LENGTH = 110K
+  FLASH(rx) : ORIGIN = 0x0800F000,LENGTH = 452K
 
 }
 
@@ -165,14 +166,6 @@ SECTIONS
     _ebss = .;         /* define a global symbol at bss end */
     __bss_end__ = _ebss;
   } >RAM
-  
-.noinit (NOLOAD) :
-{
-    . = ALIGN(4);
-    *(.noinit)
-    *(.noinit*)
-    . = ALIGN(4);
-} > NOINIT
 
   /* User_heap_stack section, used to check that there is enough "RAM" Ram  type memory left */
   ._user_heap_stack :
@@ -184,6 +177,13 @@ SECTIONS
     . = . + _Min_Stack_Size;
     . = ALIGN(8);
   } >RAM
+  
+  .rtt ORIGIN(RTT) (NOLOAD): /* .rtt: name of ouput section in elf. ORIGIN(RTT) get start location of RTT defiend above in memory. NOLOAD doesnt allow firmware to write to this location of RAM*/
+  {
+  	KEEP(*(.rtt_cb))
+  	. = ALIGN(4);
+  	KEEP(*(.rtt_buf))
+  } > RTT
 
   /* Remove information from the compiler libraries */
   /DISCARD/ :
