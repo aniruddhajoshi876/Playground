@@ -91,7 +91,7 @@ int main(void)
   MX_GPIO_Init();
   MX_USART1_UART_Init();
   /* USER CODE BEGIN 2 */
-  SEGGER_RTT_WriteString(0, "Led started\r\n");
+  SEGGER_RTT_WriteString(0, "Led started, Bank B\r\n");
 
   extern uint8_t EnterBoot;
   HAL_UART_Receive_IT(&huart1, &EnterBoot, sizeof(EnterBoot));
