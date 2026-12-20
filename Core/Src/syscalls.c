@@ -21,6 +21,7 @@
  */
 
 /* Includes */
+#include "SEGGER_RTT.h"
 #include <sys/stat.h>
 #include <stdlib.h>
 #include <errno.h>
@@ -30,14 +31,11 @@
 #include <sys/time.h>
 #include <sys/times.h>
 #include "usart.h"
-#include "stm32g4xx_hal.h"
-#include "ring_buffer.h"
-#include "SEGGER_RTT.h"
 
 /* Variables */
 
+
 extern int __io_getchar(void) __attribute__((weak));
-extern UART_HandleTypeDef huart1;
 
 
 char *__env[1] = { 0 };
@@ -170,27 +168,8 @@ int _execve(char *name, char **argv, char **env)
 }
 
 
-ring_buffer rb;
-uint8_t buf[200];
-
-#define PRINTF_TO_RTT 1   // 1 = printf -> SEGGER RTT (RTT Viewer), 0 = printf -> UART ring buffer
-
-int _write(int file, char *ptr, int len)
+__attribute__((weak)) int _write(int file, char *ptr, int len)
 {
-#if PRINTF_TO_RTT
-	(void)file;
-	return (int)SEGGER_RTT_Write(0, ptr, (unsigned)len);
-#endif
-	for (int i =0; i < len; i++){
-		if (!rb_push(&rb, ptr[i])){
-			return i; //buffer full
-		}
-	}
-	if (rb.head == rb.tail){return 0;} //buffer is empty
-
-	HAL_UART_Transmit_DMA(&huart1, &rb.pxbuffer[rb.tail], (rb.head > rb.tail) ? (rb.head - rb.tail) : (rb.size - rb.tail));
-
-  return len;
+  (void)file;
+  return (int) SEGGER_RTT_Write(0, ptr, (unsigned)len);
 }
-
-
