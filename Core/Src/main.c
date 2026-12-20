@@ -18,6 +18,10 @@
 /* USER CODE END Header */
 /* Includes ------------------------------------------------------------------*/
 #include "main.h"
+#include "crc.h"
+#include "dma.h"
+#include "fdcan.h"
+#include "tim.h"
 #include "usart.h"
 #include "gpio.h"
 
@@ -25,6 +29,7 @@
 /* USER CODE BEGIN Includes */
 #include "SEGGER_RTT.h"
 #include <stdbool.h>
+#include "bootloader.h"
 
 /* USER CODE END Includes */
 
@@ -118,13 +123,16 @@ int main(void)
 
   /* Initialize all configured peripherals */
   MX_GPIO_Init();
+  MX_DMA_Init();
   MX_USART1_UART_Init();
+  MX_FDCAN1_Init();
+  MX_CRC_Init();
+  MX_TIM1_Init();
   /* USER CODE BEGIN 2 */
   SEGGER_RTT_WriteString(0, "Led started, Bank A\r\n");
   ToggleBank();
+  extern bool RxReady;
 
-  extern uint8_t EnterBoot;
-  HAL_UART_Receive_IT(&huart1, &EnterBoot, sizeof(EnterBoot));
 
   /* USER CODE END 2 */
 
@@ -134,6 +142,12 @@ int main(void)
   {
     HAL_GPIO_TogglePin(GPIOA, GPIO_PIN_5);
     HAL_Delay(1000);
+
+    if (RxReady)
+    {
+    	RxReady=false;
+    	AcquireNewImage();
+    }
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
