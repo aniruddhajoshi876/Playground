@@ -33,6 +33,8 @@ void HAL_UARTEx_RxEventCallback(UART_HandleTypeDef *huart, uint16_t iSize)
 {
 	BOOT_DIAG_RX_CB_START();
 	uint32_t event = HAL_UARTEx_GetRxEventType(huart);
+	printf("DMA UART INT: %lu", event);
+
     if (huart == &huart1)
 	{
 		memcpy(&gBootloaderData.ImageBuffer[gBootloaderData.ImageIdx], gBootloaderData.DmaBuffer, iSize);
