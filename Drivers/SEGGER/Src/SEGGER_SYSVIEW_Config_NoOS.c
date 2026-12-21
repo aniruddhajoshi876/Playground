@@ -64,10 +64,10 @@ extern unsigned int SystemCoreClock;
 **********************************************************************
 */
 // The application name to be displayed in SystemViewer
-#define SYSVIEW_APP_NAME        "CanBootloader"
+#define SYSVIEW_APP_NAME        "Led"
 
 // The target device name
-#define SYSVIEW_DEVICE_NAME     "STM32G491RE"
+#define SYSVIEW_DEVICE_NAME     "STM32G491VE"
 
 // Frequency of the timestamp. Must match SEGGER_SYSVIEW_Conf.h
 #define SYSVIEW_TIMESTAMP_FREQ  (SystemCoreClock)

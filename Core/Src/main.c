@@ -27,7 +27,7 @@
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
-#include "SEGGER_RTT.h"
+#include "led_trace.h"
 #include <stdbool.h>
 #include "bootloader.h"
 
@@ -102,6 +102,7 @@ int main(void)
 {
 
   /* USER CODE BEGIN 1 */
+  Trace_StackFill();
 
   /* USER CODE END 1 */
 
@@ -129,9 +130,11 @@ int main(void)
   MX_CRC_Init();
   MX_TIM1_Init();
   /* USER CODE BEGIN 2 */
-  SEGGER_RTT_WriteString(0, "Led started, Bank A\r\n");
+  Trace_Init();
   ToggleBank();
   extern bool RxReady;
+  extern uint8_t gBootAck;
+  HAL_UART_Receive_IT(&huart1, &gBootAck, sizeof(gBootAck));
 
 
   /* USER CODE END 2 */
@@ -148,6 +151,7 @@ int main(void)
     	RxReady=false;
     	AcquireNewImage();
     }
+    Trace_Poll();
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */

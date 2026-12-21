@@ -195,6 +195,7 @@ extern volatile BootFaultSnapshot gBootFault;
  * API
  *-------------------------------------------------------------------------*/
 void BootDiag_StackFill(void);   /* first statement of main()               */
+void BootDiag_InitTraceOnly(void); /* LED keeps its own fault routing. */
 void BootDiag_Init(void);        /* after clocks + RTT: SystemView, MPU     */
 void BootDiag_Poll(void);        /* main loop: stack low-water (100 ms)     */
 void BootDiag_MpuDisable(void);  /* before jumping to the application       */
@@ -231,33 +232,10 @@ void BootDiag_WriteStop(HAL_StatusTypeDef status, uint32_t nextAddress);
   #define BOOT_DIAG_CHUNK_ARMED(idx)  ((void)(idx))
 #endif
 
-#if BOOT_DIAG_TRACE_USART_ISR || BOOT_DIAG_TRACE_DMA_ISR || BOOT_DIAG_TRACE_RX_CALLBACK
-  #include "SEGGER_SYSVIEW.h"
-#endif
-
-#if BOOT_DIAG_TRACE_DMA_ISR
-  #define BOOT_DIAG_DMA_ISR_ENTER()   SEGGER_SYSVIEW_RecordEnterISR()
-  #define BOOT_DIAG_DMA_ISR_EXIT()    SEGGER_SYSVIEW_RecordExitISR()
-#else
-  #define BOOT_DIAG_DMA_ISR_ENTER()   ((void)0)
-  #define BOOT_DIAG_DMA_ISR_EXIT()    ((void)0)
-#endif
-
-#if BOOT_DIAG_TRACE_RX_CALLBACK
-  #define BOOT_DIAG_RX_CB_START()     SEGGER_SYSVIEW_MarkStart(BOOT_MARKER_UART_RX_CPLT)
-  #define BOOT_DIAG_RX_CB_STOP()      SEGGER_SYSVIEW_MarkStop(BOOT_MARKER_UART_RX_CPLT)
-#else
-  #define BOOT_DIAG_RX_CB_START()     ((void)0)
-  #define BOOT_DIAG_RX_CB_STOP()      ((void)0)
-#endif
-
-#if BOOT_DIAG_TRACE_USART_ISR
-  #define BOOT_DIAG_ISR_ENTER()       SEGGER_SYSVIEW_RecordEnterISR()
-  #define BOOT_DIAG_ISR_EXIT()        SEGGER_SYSVIEW_RecordExitISR()
-#else
-  #define BOOT_DIAG_ISR_ENTER()       ((void)0)
-  #define BOOT_DIAG_ISR_EXIT()        ((void)0)
-#endif
+void BootDiag_RxStart(void);
+void BootDiag_RxStop(void);
+#define BOOT_DIAG_RX_CB_START() BootDiag_RxStart()
+#define BOOT_DIAG_RX_CB_STOP()  BootDiag_RxStop()
 
 /*---------------------------------------------------------------------------
  * Bootloader receive helpers (boot_diag.c)
