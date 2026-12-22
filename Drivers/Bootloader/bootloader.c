@@ -170,10 +170,41 @@ __attribute__((naked, noreturn)) static void jumpToApp(uint32_t iMsp, uint32_t i
         "bx r1      \n"	//	Branches to the address in r1. That is expected to be iResetHandler, the second word of the app’s vector table. This is where application code starts executing.
     );
 }
+
+void ToggleBank()
+{
+	__HAL_RCC_PWR_CLK_ENABLE();
+	__HAL_RCC_RTCAPB_CLK_ENABLE();
+
+	HAL_PWR_EnableBkUpAccess();
+
+	if (SCB->VTOR < 0x08040000)
+	{
+		while (TAMP->BKP0R != 2U)
+		{
+			TAMP->BKP0R=2U;
+		}
+		return;
+	}
+
+	else
+	{
+		while (TAMP->BKP0R != 1U)
+		{
+			TAMP->BKP0R=1U;
+		}
+
+		return;
+	}
+
+	return;
+}
+
 void runBootloader(void)
 {
   WriteImage(START_PAGE);
   ToggleBank();
+  printf("Bootloader Process Complete\r\n");
 
 //  BootDiag_MpuDisable();  // the application must not inherit the stack guard
 //
