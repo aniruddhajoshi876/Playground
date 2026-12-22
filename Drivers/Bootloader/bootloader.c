@@ -22,6 +22,7 @@ void IncrementIndex(uint16_t iSize)
 	/* Advance by what was actually armed and has now arrived. */
 	const uint32_t idx = gBootloaderData.ImageIdx + iSize;
 	gBootloaderData.ImageIdx = idx;
+	gBootloaderData.wrapCount++;
 	BOOT_DIAG_CHUNK_DONE(idx);
 	BootDiag_BytesLeft(ImageSize - idx);  /* bounds-checked before arming: idx <= ImageSize */
 	if (idx == ImageSize)
@@ -29,26 +30,26 @@ void IncrementIndex(uint16_t iSize)
 		BootDiag_TransferDone(idx);   /* final chunk arrived: stop the timing marker */
 	}
 }
-void HAL_UARTEx_RxEventCallback(UART_HandleTypeDef *huart, uint16_t iSize)
-{
-	BOOT_DIAG_RX_CB_START();
-	uint32_t event = HAL_UARTEx_GetRxEventType(huart);
-	printf("DMA UART INT: %lu", event);
-
-    if (huart == &huart1)
-	{
-		memcpy(&gBootloaderData.ImageBuffer[gBootloaderData.ImageIdx], gBootloaderData.DmaBuffer, iSize);
-		IncrementIndex(iSize);
-		RxReady=true;
-    }
-	BOOT_DIAG_RX_CB_STOP();
-}
 
 void HAL_UART_RxCpltCallback(UART_HandleTypeDef *huart)
 {
 	BOOT_DIAG_RX_CB_START();
 	if (huart == &huart1)
 	{
+		if (gBootloaderStates == IMAGE)
+		{
+			IncrementIndex(gRxArmedLen);
+
+			if (gBootloaderData.ImageIdx == 51200)
+			{
+				printf("Last Chunk\r\n");
+			}
+			if (gBootloaderData.ImageIdx < ImageSize)
+			{
+				Boot_ArmNextChunk();
+			}
+
+		}
 		RxReady = true;
 	}
 	BOOT_DIAG_RX_CB_STOP();
@@ -104,7 +105,7 @@ void jump_to_prev_application(uint32_t iAppStartAdr, uint32_t iAppResetVtor)
     app_reset_handler();
 }
 
-static void WriteImage(void)
+static void WriteImage(uint32_t iStartPage)
 {
   __disable_irq();
 
@@ -126,7 +127,7 @@ static void WriteImage(void)
   uint32_t wPageError = UINT32_MAX;
 
   //the first page where you begin erasing flash
-  uint32_t start_page = START_PAGE;
+  uint32_t start_page = iStartPage;
 
   wEraseHandle.TypeErase = FLASH_TYPEERASE_PAGES;
   wEraseHandle.Banks = FLASH_BANK_1;
@@ -171,7 +172,8 @@ __attribute__((naked, noreturn)) static void jumpToApp(uint32_t iMsp, uint32_t i
 }
 void runBootloader(void)
 {
-  WriteImage();
+  WriteImage(START_PAGE);
+  ToggleBank();
 
 //  BootDiag_MpuDisable();  // the application must not inherit the stack guard
 //
@@ -249,10 +251,11 @@ void AcquireNewImage(void)
 				printf("Image binary received\r\n");
 				HAL_UART_Transmit(&huart1, (uint8_t*) "Image Complete\r\n", 16, 100);
 				Boot_SetState(CONFIRM_CRC);
-				HAL_UART_AbortReceive(&huart1);
 			}
-
-			break;
+			else
+			{
+				break;
+			}
 
 		case CONFIRM_CRC:
 			uint32_t wExpectedCRC = (gBootloaderData.ExpectedCRC[0] | gBootloaderData.ExpectedCRC[1] << 8
@@ -272,7 +275,6 @@ void AcquireNewImage(void)
 				printf("Correct CRC\r\n");
 				HAL_UART_Transmit(&huart1, (uint8_t*) "Correct CRC\r\n", 13, 100);
 				Boot_SetState(BOOTLOADER);
-				break;
 			}
 
 		case BOOTLOADER:

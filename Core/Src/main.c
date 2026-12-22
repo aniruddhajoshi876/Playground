@@ -131,7 +131,7 @@ int main(void)
   MX_TIM1_Init();
   /* USER CODE BEGIN 2 */
   Trace_Init();
-  ToggleBank();
+
   extern bool RxReady;
   extern uint8_t gBootAck;
   HAL_UART_Receive_IT(&huart1, &gBootAck, sizeof(gBootAck));
