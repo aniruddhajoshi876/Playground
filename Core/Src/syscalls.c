@@ -21,7 +21,7 @@
  */
 
 /* Includes */
-#include "SEGGER_RTT.h"
+#include "led_trace.h"
 #include <sys/stat.h>
 #include <stdlib.h>
 #include <errno.h>
@@ -171,5 +171,5 @@ int _execve(char *name, char **argv, char **env)
 __attribute__((weak)) int _write(int file, char *ptr, int len)
 {
   (void)file;
-  return (int) SEGGER_RTT_Write(0, ptr, (unsigned)len);
+  return Trace_Write(ptr, len);
 }

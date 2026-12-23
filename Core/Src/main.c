@@ -18,12 +18,16 @@
 /* USER CODE END Header */
 /* Includes ------------------------------------------------------------------*/
 #include "main.h"
+#include "crc.h"
+#include "dma.h"
+#include "fdcan.h"
+#include "tim.h"
 #include "usart.h"
 #include "gpio.h"
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
-#include "SEGGER_RTT.h"
+#include "led_trace.h"
 #include <stdbool.h>
 
 /* USER CODE END Includes */
@@ -58,35 +62,6 @@ void SystemClock_Config(void);
 /* Private user code ---------------------------------------------------------*/
 /* USER CODE BEGIN 0 */
 
-void ToggleBank()
-{
-	__HAL_RCC_PWR_CLK_ENABLE();
-	__HAL_RCC_RTCAPB_CLK_ENABLE();
-
-	HAL_PWR_EnableBkUpAccess();
-
-	if (SCB->VTOR < 0x08040000)
-	{
-		while (TAMP->BKP0R != 2U)
-		{
-			TAMP->BKP0R=2U;
-		}
-		return;
-	}
-
-	else
-	{
-		while (TAMP->BKP0R != 1U)
-		{
-			TAMP->BKP0R=1U;
-		}
-
-		return;
-	}
-
-	return;
-}
-
 /* USER CODE END 0 */
 
 /**
@@ -97,6 +72,7 @@ int main(void)
 {
 
   /* USER CODE BEGIN 1 */
+  Trace_StackFill();
 
   /* USER CODE END 1 */
 
@@ -118,12 +94,15 @@ int main(void)
 
   /* Initialize all configured peripherals */
   MX_GPIO_Init();
+  MX_DMA_Init();
   MX_USART1_UART_Init();
+  MX_FDCAN1_Init();
+  MX_CRC_Init();
+  MX_TIM1_Init();
   /* USER CODE BEGIN 2 */
-  SEGGER_RTT_WriteString(0, "Led started, Bank B\r\n");
-  ToggleBank();
+  Trace_Init();
 
-  extern uint8_t EnterBoot;
+  uint8_t EnterBoot;
   HAL_UART_Receive_IT(&huart1, &EnterBoot, sizeof(EnterBoot));
 
   /* USER CODE END 2 */
@@ -134,6 +113,7 @@ int main(void)
   {
     HAL_GPIO_TogglePin(GPIOA, GPIO_PIN_5);
     HAL_Delay(1000);
+    Trace_Poll();
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
