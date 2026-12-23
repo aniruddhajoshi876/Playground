@@ -29,6 +29,7 @@
 /* USER CODE BEGIN Includes */
 #include "led_trace.h"
 #include <stdbool.h>
+#include "bootloader.h"
 
 /* USER CODE END Includes */
 
@@ -102,8 +103,9 @@ int main(void)
   /* USER CODE BEGIN 2 */
   Trace_Init();
 
-  uint8_t EnterBoot;
-  HAL_UART_Receive_IT(&huart1, &EnterBoot, sizeof(EnterBoot));
+  extern uint8_t gBootAck;  /* 1-byte handshake receive buffer  */
+  extern volatile bool RxReady;
+  HAL_UART_Receive_IT(&huart1, &gBootAck, sizeof(gBootAck));
 
   /* USER CODE END 2 */
 
@@ -112,7 +114,13 @@ int main(void)
   while (1)
   {
     HAL_GPIO_TogglePin(GPIOA, GPIO_PIN_5);
-    HAL_Delay(1000);
+    HAL_Delay(100);
+
+    if (RxReady)
+    {
+    	RxReady = false;
+    	AcquireNewImage();
+    }
     Trace_Poll();
     /* USER CODE END WHILE */
 
