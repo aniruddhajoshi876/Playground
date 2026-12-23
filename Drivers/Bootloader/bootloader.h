@@ -15,6 +15,7 @@
 #include "crc.h"
 #include "usart.h"
 #include <stdio.h>
+#include <stdlib.h>
 
 
 #define BOOTLOADER_ID		      (0x01)
@@ -45,7 +46,7 @@ typedef enum
 typedef struct
 {
 	volatile uint8_t ImageSize[4];
-	__attribute__((aligned(8))) uint8_t ImageBuffer[MAX_BUFFER_SIZE];
+	__attribute__((aligned(8))) uint8_t* ImageBuffer;
 	volatile uint8_t ExpectedCRC[4];
 	volatile uint32_t ImageIdx;
 	volatile bool ImageComplete;

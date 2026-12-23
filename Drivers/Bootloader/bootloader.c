@@ -207,6 +207,7 @@ void ToggleBank()
 void runBootloader(void)
 {
   WriteImage(START_PAGE);
+  free(gBootloaderData.ImageBuffer);
   ToggleBank();
   printf("Bootloader Process Complete\r\n");
 
@@ -259,6 +260,12 @@ void AcquireNewImage(void)
 				break;
 			}
 			printf("Size Received\r\n");
+			gBootloaderData.ImageBuffer = malloc(ImageSize);
+
+			if (gBootloaderData.ImageBuffer == NULL)
+			{
+				printf("Malloc failed\r\n");
+			}
 			HAL_UART_Transmit(&huart1, (const uint8_t *) gBootloaderData.ImageSize, sizeof(gBootloaderData.ImageSize),  100);
 			Boot_SetState(EXPECTED_CRC);
 			(void)Boot_ArmRx((uint8_t *) gBootloaderData.ExpectedCRC, sizeof(gBootloaderData.ExpectedCRC));
@@ -276,6 +283,7 @@ void AcquireNewImage(void)
 			else
 			{
 				Boot_ResetToHandshake(BOOT_ABORT_CRC_INVALID);
+				free(gBootloaderData.ImageBuffer);
 			}
 			break;
 
@@ -301,6 +309,7 @@ void AcquireNewImage(void)
 			{
 				printf("Incorrect CRC\r\n");
 				HAL_UART_Transmit(&huart1, (uint8_t*) "Incorrect CRC\r\n", 15, 100);
+				free(gBootloaderData.ImageBuffer);
 				Boot_ResetToHandshake(BOOT_ABORT_CRC_INVALID);
 				break;
 			}

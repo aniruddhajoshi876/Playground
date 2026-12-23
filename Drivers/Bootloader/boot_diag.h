@@ -241,7 +241,7 @@ void BootDiag_RxStop(void);
  * Bootloader receive helpers (boot_diag.c)
  *-------------------------------------------------------------------------*/
 /* Receive capacity derived from the actual array, not from MAX_BUFFER_SIZE. */
-#define BOOT_IMAGE_CAPACITY sizeof(gBootloaderData.ImageBuffer)
+#define BOOT_IMAGE_CAPACITY MAX_BUFFER_SIZE
 #define BOOT_CHUNK_SIZE     sizeof(gBootloaderData.DmaBuffer)
 
 extern uint8_t gBootAck;                 /* 1-byte handshake receive buffer */
