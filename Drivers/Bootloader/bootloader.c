@@ -211,7 +211,7 @@ void runBootloader(void)
   free(gBootloaderData.ImageBuffer);
   ToggleBank();
   printf("Bootloader Process Complete\r\n");
-
+  __enable_irq();
 //  BootDiag_MpuDisable();  // the application must not inherit the stack guard
 //
 //  HAL_TIM_Base_Stop_IT(&htim1);
