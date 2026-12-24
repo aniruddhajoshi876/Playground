@@ -17,13 +17,12 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-
 #define BOOTLOADER_ID		      (0x01)
 #define BOOTLOADER_SIZE       	  (60 * 1024)
 #define APP_START_ADDRESS     	  (0x08000000 + BOOTLOADER_SIZE)
 #define APP_RESET_VECTOR          (APP_START_ADDRESS + 4) // 0x08008004
 #define MAX_BUFFER_SIZE           (100 * 1024) // 102,400 bytes
-
+#define START_PAGE				  (APP_START_ADDRESS - FLASH_BASE) / FLASH_PAGE_SIZE
 
 #define BANK_A_START_ADDRESS	  APP_START_ADDRESS
 #define BANK_A_RESET_VTOR		  APP_RESET_VECTOR
@@ -31,7 +30,9 @@
 #define BANK_B_START_ADDRESS	  0x08040000U
 #define BANK_B_RESET_VTOR 		  BANK_B_START_ADDRESS + 4U
 
-#define START_PAGE				  (BANK_B_START_ADDRESS - FLASH_BASE) / FLASH_PAGE_SIZE
+#define BankA (TAMP->BKP10R)
+#define BankB (TAMP->BKP11R)
+
 
 typedef enum
 {
@@ -55,6 +56,12 @@ typedef struct
 	volatile uint16_t wrapCount;
 } BootloaderData;
 
+typedef enum
+{
+	PENDING=0U,
+	CONFIRMED=1U
+}BankStatus;
+
 /* Shared between main() and the USART1 callbacks (defined in main.c). */
 extern volatile BootloaderState gBootloaderStates;
 extern BootloaderData gBootloaderData;
@@ -63,7 +70,7 @@ extern volatile uint32_t ImageSize;
 void runBootloader();
 void AcquireNewImage(void);
 void jump_to_prev_application(uint32_t iAppStartAdr, uint32_t iAppResetVtor);
-void ToggleBank(void);
+
 
 
 #endif /* INC_BOOTLOADER_H_ */

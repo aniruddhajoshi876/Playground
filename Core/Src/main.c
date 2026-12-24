@@ -123,6 +123,7 @@ int main(void)
     	RxReady=false;
     	AcquireNewImage();
     }
+    BankA=CONFIRMED;
     Trace_Poll();
     /* USER CODE END WHILE */
 

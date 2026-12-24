@@ -188,6 +188,7 @@ void ToggleBank()
 		{
 			TAMP->BKP0R=2U;
 		}
+		BankB = PENDING;
 		return;
 	}
 
@@ -197,7 +198,7 @@ void ToggleBank()
 		{
 			TAMP->BKP0R=1U;
 		}
-
+		BankA = PENDING;
 		return;
 	}
 
