@@ -77,7 +77,7 @@ void Boot_ResetToHandshake(BootAbortReason reason)
   gBootloaderData.ImageIdx = 0u;
   Boot_SetState(ACK);
   printf("Reset to ACK state\r\n");
-
+  free(gBootloaderData.ImageBuffer);
   gBootAck = 0x0;
   sRecoveryPending = false;
   (void)Boot_ArmRx(&gBootAck, sizeof(gBootAck));  /* sets sRecoveryPending again on failure */

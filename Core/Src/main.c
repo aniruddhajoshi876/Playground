@@ -121,6 +121,9 @@ int main(void)
     	RxReady = false;
     	AcquireNewImage();
     }
+    RefreshWatchdog();
+
+    BankB = CONFIRMED;
     Trace_Poll();
     /* USER CODE END WHILE */
 

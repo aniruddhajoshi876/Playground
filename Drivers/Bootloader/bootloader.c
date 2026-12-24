@@ -5,9 +5,8 @@
  *      Author: aniru
  */
 
-#include "../Bootloader/bootloader.h"
-
-#include "../Bootloader/boot_diag.h"
+#include "bootloader.h"
+#include "boot_diag.h"
 #include "tim.h"
 typedef void (*pFunction)(void);
 
@@ -147,14 +146,14 @@ static void WriteImage(uint32_t iStartPage)
   uint32_t offset;
 
   /* Time the whole image write. */
-  BootDiag_WriteStart(BANK_A_START_ADDRESS, imageBytes);
+  BootDiag_WriteStart(BANK_B_START_ADDRESS, imageBytes);
   for (offset = 0; offset < imageBytes; offset += 8U)
   {
     const uint32_t remaining = imageBytes - offset;
     const uint32_t count = remaining < 8U ? remaining : 8U;
     memcpy(&wData, &gBootloaderData.ImageBuffer[offset], count);
     wStatus = HAL_FLASH_Program(FLASH_TYPEPROGRAM_DOUBLEWORD,
-    		BANK_A_START_ADDRESS + offset, wData);
+    		BANK_B_START_ADDRESS + offset, wData);
     if (wStatus != HAL_OK) {break;}
   }
   BootDiag_WriteStop(wStatus, APP_START_ADDRESS + offset);
@@ -208,7 +207,9 @@ void ToggleBank()
 void runBootloader(void)
 {
   WriteImage(START_PAGE);
+  free(gBootloaderData.ImageBuffer);
   ToggleBank();
+  BankA = PENDING;
   printf("Bootloader Process Complete\r\n");
 
 //  BootDiag_MpuDisable();  // the application must not inherit the stack guard
@@ -260,6 +261,12 @@ void AcquireNewImage(void)
 				break;
 			}
 			printf("Size Received\r\n");
+			gBootloaderData.ImageBuffer = malloc(ImageSize);
+
+			if (gBootloaderData.ImageBuffer == NULL)
+			{
+				printf("Malloc failed\r\n");
+			}
 			HAL_UART_Transmit(&huart1, (const uint8_t *) gBootloaderData.ImageSize, sizeof(gBootloaderData.ImageSize),  100);
 			Boot_SetState(EXPECTED_CRC);
 			(void)Boot_ArmRx((uint8_t *) gBootloaderData.ExpectedCRC, sizeof(gBootloaderData.ExpectedCRC));
@@ -277,6 +284,7 @@ void AcquireNewImage(void)
 			else
 			{
 				Boot_ResetToHandshake(BOOT_ABORT_CRC_INVALID);
+
 			}
 			break;
 
@@ -302,6 +310,7 @@ void AcquireNewImage(void)
 			{
 				printf("Incorrect CRC\r\n");
 				HAL_UART_Transmit(&huart1, (uint8_t*) "Incorrect CRC\r\n", 15, 100);
+				free(gBootloaderData.ImageBuffer);
 				Boot_ResetToHandshake(BOOT_ABORT_CRC_INVALID);
 				break;
 			}
@@ -322,6 +331,10 @@ void AcquireNewImage(void)
 	}
 }
 
+void RefreshWatchdog()
+{
+	IWDG->KR = 0xAAAAU;
+}
 
 
 
