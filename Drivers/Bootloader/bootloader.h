@@ -70,7 +70,7 @@ extern volatile uint32_t ImageSize;
 void runBootloader();
 void AcquireNewImage(void);
 void jump_to_prev_application(uint32_t iAppStartAdr, uint32_t iAppResetVtor);
-
+void RefreshWatchdog(void);
 
 
 #endif /* INC_BOOTLOADER_H_ */

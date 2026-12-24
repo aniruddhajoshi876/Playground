@@ -331,6 +331,9 @@ void AcquireNewImage(void)
 	}
 }
 
-
+void RefreshWatchdog()
+{
+	IWDG->KR = 0xAAAAU;
+}
 
 

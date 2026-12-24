@@ -123,7 +123,13 @@ int main(void)
     	RxReady=false;
     	AcquireNewImage();
     }
-    BankA=CONFIRMED;
+
+    if (BankA == PENDING && HAL_GetTick() >= 10000U)
+    {
+        BankA = CONFIRMED;
+    }
+
+    RefreshWatchdog();
     Trace_Poll();
     /* USER CODE END WHILE */
 
