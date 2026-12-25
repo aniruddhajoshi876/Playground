@@ -146,17 +146,17 @@ static void WriteImage(uint32_t iStartPage)
   uint32_t offset;
 
   /* Time the whole image write. */
-  BootDiag_WriteStart(BANK_B_START_ADDRESS, imageBytes);
+  BootDiag_WriteStart(BANK_A_START_ADDRESS, imageBytes);
   for (offset = 0; offset < imageBytes; offset += 8U)
   {
     const uint32_t remaining = imageBytes - offset;
     const uint32_t count = remaining < 8U ? remaining : 8U;
     memcpy(&wData, &gBootloaderData.ImageBuffer[offset], count);
     wStatus = HAL_FLASH_Program(FLASH_TYPEPROGRAM_DOUBLEWORD,
-    		BANK_B_START_ADDRESS + offset, wData);
+    		BANK_A_START_ADDRESS + offset, wData);
     if (wStatus != HAL_OK) {break;}
   }
-  BootDiag_WriteStop(wStatus, APP_START_ADDRESS + offset);
+  BootDiag_WriteStop(wStatus, BANK_A_START_ADDRESS + offset);
   if (wStatus != HAL_OK)
   {
 	  printf("Failed to write to flash\r\n");
