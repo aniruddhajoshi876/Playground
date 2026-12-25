@@ -364,9 +364,9 @@ static void ReportBootState(uint32_t state)
   static const char *const labels[] = {
     [ACK] = "State: ACK",
     [SIZE] = "State: SIZE",
-    [EXPECTED_CRC] = "State: EXPECTED_CRC",
+    [EXPECTED_SIG] = "State: EXPECTED_SIG",
     [IMAGE] = "State: IMAGE",
-    [CONFIRM_CRC] = "State: CONFIRM_CRC",
+    [CONFIRM_SIG] = "State: CONFIRM_SIG",
     [BOOTLOADER] = "State: BOOTLOADER"
   };
   float value = (float)state;

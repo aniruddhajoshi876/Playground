@@ -268,15 +268,15 @@ void AcquireNewImage(void)
 				printf("Malloc failed\r\n");
 			}
 			HAL_UART_Transmit(&huart1, (const uint8_t *) gBootloaderData.ImageSize, sizeof(gBootloaderData.ImageSize),  100);
-			Boot_SetState(EXPECTED_CRC);
-			(void)Boot_ArmRx((uint8_t *) gBootloaderData.ExpectedCRC, sizeof(gBootloaderData.ExpectedCRC));
+			Boot_SetState(EXPECTED_SIG);
+			(void)Boot_ArmRx((uint8_t *) gBootloaderData.ExpectedSig, sizeof(gBootloaderData.ExpectedSig));
 			break;
 
-		case EXPECTED_CRC:
-			if (memcmp((uint8_t*) gBootloaderData.ExpectedCRC, (const uint8_t[4]){0}, (uint32_t) sizeof(gBootloaderData.ExpectedCRC)))
+		case EXPECTED_SIG:
+			if (memcmp((uint8_t*) gBootloaderData.ExpectedSig, (const uint8_t[64]){0}, (uint32_t) sizeof(gBootloaderData.ExpectedSig)))
 			{
-				printf("Expected CRC Received\r\n");
-				HAL_UART_Transmit(&huart1, (uint8_t*) gBootloaderData.ExpectedCRC, sizeof(gBootloaderData.ExpectedCRC), 100);
+				printf("Expected Sig Received\r\n");
+				HAL_UART_Transmit(&huart1, (uint8_t*) gBootloaderData.ExpectedSig, sizeof(gBootloaderData.ExpectedSig), 100);
 				gBootloaderData.ImageIdx = 0u;
 				Boot_SetState(IMAGE);
 				Boot_ArmNextChunk();
@@ -294,19 +294,19 @@ void AcquireNewImage(void)
 			{
 				printf("Image binary received\r\n");
 				HAL_UART_Transmit(&huart1, (uint8_t*) "Image Complete\r\n", 16, 100);
-				Boot_SetState(CONFIRM_CRC);
+				Boot_SetState(CONFIRM_SIG);
 			}
 			else
 			{
 				break;
 			}
 
-		case CONFIRM_CRC:
-			uint32_t wExpectedCRC = (gBootloaderData.ExpectedCRC[0] | gBootloaderData.ExpectedCRC[1] << 8
-					| gBootloaderData.ExpectedCRC[2] << 16 | (uint32_t) gBootloaderData.ExpectedCRC[3] << 24);
-			__HAL_RCC_CRC_CLK_ENABLE();
-			uint32_t wCalculatedCRC = HAL_CRC_Calculate(&hcrc, (const uint32_t*) gBootloaderData.ImageBuffer, (size_t) ImageSize);
-			if (wExpectedCRC != wCalculatedCRC)
+		case CONFIRM_SIG:
+			bool st = Boot_AuthenticateImage(gBootloaderData.ImageBuffer,
+                    ImageSize,
+                    gBootloaderData.ExpectedSig);
+
+			if (!st)
 			{
 				printf("Incorrect CRC\r\n");
 				HAL_UART_Transmit(&huart1, (uint8_t*) "Incorrect CRC\r\n", 15, 100);

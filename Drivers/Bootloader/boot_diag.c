@@ -71,7 +71,7 @@ void Boot_ResetToHandshake(BootAbortReason reason)
   gRxArmedLen   = 0u;
 
   for (uint32_t i = 0; i < sizeof(gBootloaderData.ImageSize); i++)   { gBootloaderData.ImageSize[i] = 0u; }
-  for (uint32_t i = 0; i < sizeof(gBootloaderData.ExpectedCRC); i++) { gBootloaderData.ExpectedCRC[i] = 0u; }
+  for (uint32_t i = 0; i < sizeof(gBootloaderData.ExpectedSig); i++) { gBootloaderData.ExpectedSig[i] = 0u; }
   ImageSize = 0u;
   gBootloaderData.ImageIdx = 0u;
   Boot_SetState(ACK);
